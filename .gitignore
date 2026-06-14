@@ -1,0 +1,11 @@
+node_modules/
+**/node_modules/
+wallet/
+**/wallet/
+*.pem
+venv/
+**/venv/
+fabric-samples/
+application/organizations/
+ai-agent/__pycache__/
+*.log
