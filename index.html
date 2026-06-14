@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attestra — Blockchain Degree Verification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --ink: #14140f;
+        --paper: #f3efe4;
+        --gold: #9a7b2e;
+        --gold-bright: #c9a44a;
+        --seal: #6f1d1b;
+        --verified: #2f5e3a;
+        --line: #d8cfba;
+        --muted: #6b6453;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+        background: var(--paper); color: var(--ink);
+        font-family: 'Inter', sans-serif; line-height: 1.5; overflow-x: hidden;
+        background-image:
+            radial-gradient(circle at 15% 12%, rgba(154,123,46,0.06), transparent 40%),
+            radial-gradient(circle at 85% 80%, rgba(111,29,27,0.05), transparent 45%);
+    }
+    ::selection { background: var(--gold-bright); color: var(--ink); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+
+    header {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 26px 0; border-bottom: 1px solid var(--line);
+        animation: fadeDown 0.8s ease both;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+        width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--gold);
+        display: grid; place-items: center; font-family: 'Fraunces', serif;
+        font-weight: 700; font-size: 19px; color: var(--gold); position: relative;
+    }
+    .brand-mark::after {
+        content: ''; position: absolute; inset: 4px; border-radius: 50%;
+        border: 1px dashed rgba(154,123,46,0.45); animation: spin 22s linear infinite;
+    }
+    .brand-name { font-family: 'Fraunces', serif; font-weight: 600; font-size: 21px; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 11px; color: var(--muted); letter-spacing: 0.18em; text-transform: uppercase; }
+    .status-pill {
+        display: flex; align-items: center; gap: 7px; font-family: 'JetBrains Mono', monospace;
+        font-size: 12px; color: var(--muted); padding: 6px 12px; border: 1px solid var(--line);
+        border-radius: 100px; background: rgba(255,255,255,0.4);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--verified); position: relative; }
+    .dot::after {
+        content: ''; position: absolute; inset: -3px; border-radius: 50%;
+        background: var(--verified); opacity: 0.35; animation: pulse 2s ease-out infinite;
+    }
+
+    .hero { padding: 64px 0 40px; position: relative; }
+    .eyebrow {
+        font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.25em;
+        text-transform: uppercase; color: var(--gold); margin-bottom: 20px;
+        animation: fadeUp 0.7s ease 0.1s both;
+    }
+    .hero h1 {
+        font-family: 'Fraunces', serif; font-weight: 600; font-size: clamp(38px, 6vw, 72px);
+        line-height: 1.02; letter-spacing: -0.02em; max-width: 14ch;
+        animation: fadeUp 0.7s ease 0.2s both;
+    }
+    .hero h1 em { font-style: italic; color: var(--seal); }
+    .hero p {
+        margin-top: 24px; max-width: 52ch; font-size: 17px; color: var(--muted);
+        animation: fadeUp 0.7s ease 0.35s both;
+    }
+    .hero-meta { margin-top: 36px; display: flex; gap: 40px; flex-wrap: wrap; animation: fadeUp 0.7s ease 0.5s both; }
+    .hero-meta div { display: flex; flex-direction: column; gap: 2px; }
+    .hero-meta .num { font-family: 'Fraunces', serif; font-size: 30px; font-weight: 600; }
+    .hero-meta .lbl { font-size: 12px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+
+    .seal-float {
+        position: absolute; right: -10px; top: 40px; width: 190px; height: 190px; opacity: 0.9;
+        animation: fadeIn 1.2s ease 0.6s both, float 6s ease-in-out infinite 1.4s; pointer-events: none;
+    }
+    @media (max-width: 820px) { .seal-float { display: none; } }
+
+    .console {
+        background: linear-gradient(180deg, #fbf8f0, #f3efe4); border: 1px solid var(--line);
+        border-radius: 16px; box-shadow: 0 1px 0 rgba(255,255,255,0.7) inset, 0 30px 60px -30px rgba(20,20,15,0.35);
+        overflow: hidden; animation: fadeUp 0.7s ease 0.6s both; margin-bottom: 80px;
+    }
+    .console-head { display: flex; border-bottom: 1px solid var(--line); background: rgba(236,230,214,0.5); }
+    .tab {
+        flex: 1; padding: 18px 20px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--muted);
+        display: flex; align-items: center; gap: 10px; justify-content: center; position: relative;
+        transition: color 0.3s ease, background 0.3s ease; border-right: 1px solid var(--line);
+    }
+    .tab:last-child { border-right: none; }
+    .tab:hover { color: var(--ink); background: rgba(255,255,255,0.4); }
+    .tab.active { color: var(--ink); background: #fbf8f0; }
+    .tab.active::after {
+        content: ''; position: absolute; left: 0; bottom: -1px; width: 100%; height: 2px;
+        background: var(--gold); animation: slideIn 0.35s ease;
+    }
+    .tab .ti { font-size: 13px; opacity: 0.6; font-family: 'JetBrains Mono', monospace; }
+
+    .console-body { padding: 40px; position: relative; min-height: 380px; }
+    .panel { display: none; animation: panelIn 0.45s cubic-bezier(0.2,0.7,0.2,1); }
+    .panel.active { display: block; }
+    .panel-title { font-family: 'Fraunces', serif; font-size: 24px; font-weight: 600; margin-bottom: 6px; }
+    .panel-desc { font-size: 14px; color: var(--muted); margin-bottom: 28px; }
+
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 620px) { .grid2 { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 18px; position: relative; }
+    label {
+        display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.05em;
+        text-transform: uppercase; color: var(--muted); margin-bottom: 7px;
+    }
+    input {
+        width: 100%; padding: 13px 15px; font-size: 15px; font-family: 'Inter', sans-serif;
+        background: rgba(255,255,255,0.6); border: 1px solid var(--line); border-radius: 9px;
+        color: var(--ink); transition: all 0.25s ease;
+    }
+    input::placeholder { color: #a89f8b; }
+    input:focus { outline: none; border-color: var(--gold); background: #fff; box-shadow: 0 0 0 4px rgba(154,123,46,0.12); }
+
+    .btn {
+        margin-top: 8px; width: 100%; padding: 15px; cursor: pointer; font-size: 15px; font-weight: 600;
+        font-family: 'Inter', sans-serif; color: var(--paper); background: var(--ink); border: none;
+        border-radius: 10px; position: relative; overflow: hidden;
+        transition: transform 0.15s ease, background 0.3s ease;
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .btn:hover { background: #26261c; }
+    .btn:active { transform: scale(0.985); }
+    .btn::before {
+        content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(201,164,74,0.3), transparent); transition: left 0.6s ease;
+    }
+    .btn:hover::before { left: 100%; }
+    .btn.busy { pointer-events: none; opacity: 0.85; }
+    .spinner {
+        width: 16px; height: 16px; border: 2px solid rgba(243,239,228,0.3); border-top-color: var(--paper);
+        border-radius: 50%; animation: spin 0.7s linear infinite; display: none;
+    }
+    .btn.busy .spinner { display: block; }
+    .btn.busy .btn-label { opacity: 0.7; }
+
+    .result { margin-top: 26px; }
+    .cert {
+        border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff;
+        opacity: 0; transform: translateY(12px); animation: certIn 0.5s ease forwards;
+    }
+    .cert-top { padding: 18px 22px; display: flex; align-items: center; gap: 14px; border-bottom: 1px solid var(--line); }
+    .cert-top.ok { background: linear-gradient(90deg, rgba(47,94,58,0.1), transparent); }
+    .cert-top.revoked { background: linear-gradient(90deg, rgba(111,29,27,0.1), transparent); }
+    .cert-badge { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; font-size: 20px; }
+    .cert-badge.ok { background: var(--verified); color: #fff; }
+    .cert-badge.revoked { background: var(--seal); color: #fff; }
+    .cert-status { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 600; }
+    .cert-sub { font-size: 13px; color: var(--muted); }
+    .cert-rows { padding: 8px 22px 18px; }
+    .crow { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+    .crow:last-child { border-bottom: none; }
+    .crow .k { color: var(--muted); }
+    .crow .v { font-weight: 500; text-align: right; }
+    .crow .v.mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; word-break: break-all; color: var(--gold); }
+    .chip { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 10px; border-radius: 100px; }
+    .chip.active { background: rgba(47,94,58,0.15); color: var(--verified); }
+    .chip.revoked { background: rgba(111,29,27,0.15); color: var(--seal); }
+
+    .msg { padding: 16px 18px; border-radius: 10px; font-size: 14px; }
+    .msg.info { background: rgba(154,123,46,0.1); color: var(--gold); }
+    .msg.err { background: rgba(111,29,27,0.1); color: var(--seal); }
+
+    footer {
+        border-top: 1px solid var(--line); padding: 28px 0; display: flex; justify-content: space-between;
+        align-items: center; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted);
+    }
+    footer .api { font-family: 'JetBrains Mono', monospace; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0% { transform: scale(1); opacity: 0.35; } 100% { transform: scale(2.6); opacity: 0; } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 0.9; } }
+    @keyframes float { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-14px) rotate(3deg); } }
+    @keyframes slideIn { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes panelIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes certIn { to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto; } }
+
+    /* ---------- Chat widget ---------- */
+    .chat-fab {
+        position: fixed; bottom: 26px; right: 26px; width: 60px; height: 60px;
+        border-radius: 50%; background: var(--ink); color: var(--paper); border: none;
+        cursor: pointer; box-shadow: 0 12px 30px -8px rgba(20,20,15,0.5);
+        display: grid; place-items: center; z-index: 100;
+        transition: transform 0.25s ease, background 0.3s ease; animation: fabIn 0.5s ease 1s both;
+    }
+    .chat-fab:hover { transform: scale(1.08) rotate(-6deg); background: var(--seal); }
+    .chat-fab svg { width: 26px; height: 26px; }
+
+    .chat-window {
+        position: fixed; bottom: 100px; right: 26px; width: 370px; max-width: calc(100vw - 40px);
+        height: 520px; max-height: calc(100vh - 140px); background: #fbf8f0;
+        border: 1px solid var(--line); border-radius: 16px; z-index: 100;
+        box-shadow: 0 30px 70px -20px rgba(20,20,15,0.45);
+        display: flex; flex-direction: column; overflow: hidden;
+        opacity: 0; transform: translateY(20px) scale(0.96); pointer-events: none;
+        transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.2,0.8,0.2,1);
+    }
+    .chat-window.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+    .chat-head {
+        padding: 16px 18px; background: var(--ink); color: var(--paper);
+        display: flex; align-items: center; gap: 12px;
+    }
+    .chat-head .ch-mark {
+        width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--gold-bright);
+        display: grid; place-items: center; font-family: 'Fraunces', serif; color: var(--gold-bright); font-weight: 700;
+    }
+    .chat-head .ch-name { font-family: 'Fraunces', serif; font-weight: 600; font-size: 16px; }
+    .chat-head .ch-status { font-size: 11px; color: rgba(243,239,228,0.6); display: flex; align-items: center; gap: 5px; }
+    .chat-head .ch-dot { width: 6px; height: 6px; border-radius: 50%; background: #6fce8f; }
+    .chat-body { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+    .bubble { max-width: 80%; padding: 11px 14px; border-radius: 14px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; animation: bubbleIn 0.3s ease; }
+    .bubble.bot { background: #fff; border: 1px solid var(--line); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .bubble.user { background: var(--ink); color: var(--paper); align-self: flex-end; border-bottom-right-radius: 4px; }
+    .bubble.typing { color: var(--muted); font-style: italic; }
+    .chat-input { display: flex; gap: 8px; padding: 14px; border-top: 1px solid var(--line); background: #fbf8f0; }
+    .chat-input input {
+        flex: 1; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px;
+        font-size: 14px; font-family: 'Inter', sans-serif; background: #fff;
+    }
+    .chat-input input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(154,123,46,0.12); }
+    .chat-input button {
+        padding: 0 16px; background: var(--ink); color: var(--paper); border: none; border-radius: 10px;
+        cursor: pointer; font-size: 14px; font-weight: 600; transition: background 0.25s ease;
+    }
+    .chat-input button:hover { background: var(--seal); }
+    .chat-suggestions { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 18px 14px; }
+    .chat-suggestions button {
+        font-size: 12px; padding: 6px 11px; border: 1px solid var(--line); background: #fff;
+        border-radius: 100px; cursor: pointer; color: var(--muted); transition: all 0.2s ease;
+    }
+    .chat-suggestions button:hover { border-color: var(--gold); color: var(--ink); }
+
+    @keyframes fabIn { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+    @keyframes bubbleIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+    <header>
+        <div class="brand">
+            <div class="brand-mark">A</div>
+            <div>
+                <div class="brand-name">Attestra</div>
+                <div class="brand-sub">Verified Credentials</div>
+            </div>
+        </div>
+        <div class="status-pill"><span class="dot"></span><span id="net-status">Ledger online</span></div>
+    </header>
+
+    <section class="hero">
+        <svg class="seal-float" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="100" cy="100" r="78" stroke="#9a7b2e" stroke-width="1.5" stroke-dasharray="2 5"/>
+            <circle cx="100" cy="100" r="66" stroke="#6f1d1b" stroke-width="2"/>
+            <circle cx="100" cy="100" r="58" stroke="#9a7b2e" stroke-width="0.8"/>
+            <path d="M100 62 L108 88 L135 88 L113 104 L121 130 L100 114 L79 130 L87 104 L65 88 L92 88 Z" fill="#c9a44a" opacity="0.9"/>
+            <text x="100" y="160" text-anchor="middle" font-family="Fraunces, serif" font-size="13" fill="#6f1d1b" letter-spacing="2">SEALED</text>
+        </svg>
+        <div class="eyebrow">Hyperledger Fabric · Immutable Record</div>
+        <h1>Every degree, <em>provably</em> authentic.</h1>
+        <p>Attestra anchors academic credentials to a permissioned blockchain. Issue once, verify anywhere — no phone calls to registrars, no forged transcripts, no doubt.</p>
+        <div class="hero-meta">
+            <div><span class="num" id="stat-count">—</span><span class="lbl">Records on ledger</span></div>
+            <div><span class="num">2</span><span class="lbl">Issuing institutions</span></div>
+            <div><span class="num">SHA-256</span><span class="lbl">Document fingerprint</span></div>
+        </div>
+    </section>
+
+    <section class="console">
+        <div class="console-head">
+            <div class="tab active" data-tab="verify"><span class="ti">01</span> Verify</div>
+            <div class="tab" data-tab="issue"><span class="ti">02</span> Issue</div>
+            <div class="tab" data-tab="revoke"><span class="ti">03</span> Revoke</div>
+        </div>
+        <div class="console-body">
+            <div class="panel active" id="verify-panel">
+                <div class="panel-title">Verify a credential</div>
+                <div class="panel-desc">Enter a degree ID to check its status against the blockchain ledger.</div>
+                <div class="field">
+                    <label for="verifyID">Degree ID</label>
+                    <input type="text" id="verifyID" placeholder="DEG001" autocomplete="off">
+                </div>
+                <button class="btn" id="verifyBtn" onclick="verifyDegree()">
+                    <span class="spinner"></span><span class="btn-label">Verify on ledger</span>
+                </button>
+                <div class="result" id="verify-result"></div>
+            </div>
+
+            <div class="panel" id="issue-panel">
+                <div class="panel-title">Issue a new credential</div>
+                <div class="panel-desc">Registrar access. The student ID and document are hashed before they touch the chain.</div>
+                <div class="grid2">
+                    <div class="field"><label for="issueDegreeID">Degree ID</label><input type="text" id="issueDegreeID" placeholder="DEG020" autocomplete="off"></div>
+                    <div class="field"><label for="studentName">Student name</label><input type="text" id="studentName" placeholder="Ahmed Raza" autocomplete="off"></div>
+                    <div class="field"><label for="studentIDHash">Student ID</label><input type="text" id="studentIDHash" placeholder="2021-CS-101" autocomplete="off"></div>
+                    <div class="field"><label for="degreeTitle">Degree title</label><input type="text" id="degreeTitle" placeholder="BSc Computer Science" autocomplete="off"></div>
+                    <div class="field"><label for="university">Institution</label><input type="text" id="university" placeholder="FAST NUCES" autocomplete="off"></div>
+                    <div class="field"><label for="issueDate">Date conferred</label><input type="date" id="issueDate"></div>
+                </div>
+                <button class="btn" id="issueBtn" onclick="issueDegree()">
+                    <span class="spinner"></span><span class="btn-label">Seal on blockchain</span>
+                </button>
+                <div class="result" id="issue-result"></div>
+            </div>
+
+            <div class="panel" id="revoke-panel">
+                <div class="panel-title">Revoke a credential</div>
+                <div class="panel-desc">Marks a degree as revoked. The record stays on-chain — revocation is permanent and auditable.</div>
+                <div class="field"><label for="revokeID">Degree ID</label><input type="text" id="revokeID" placeholder="DEG001" autocomplete="off"></div>
+                <div class="field"><label for="revokeReason">Reason</label><input type="text" id="revokeReason" placeholder="Fraudulent document detected" autocomplete="off"></div>
+                <button class="btn" id="revokeBtn" onclick="revokeDegree()">
+                    <span class="spinner"></span><span class="btn-label">Record revocation</span>
+                </button>
+                <div class="result" id="revoke-result"></div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <span>Attestra — a student project on Hyperledger Fabric + AWS</span>
+        <span class="api">API · <span id="api-url"></span></span>
+    </footer>
+</div>
+
+<script>
+    const API_BASE = "http://65.0.113.82:3000";
+    document.getElementById('api-url').textContent = API_BASE.replace('http://','');
+
+    document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            const name = tab.dataset.tab;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            tab.classList.add('active');
+            document.getElementById(name + '-panel').classList.add('active');
+        });
+    });
+
+    // Pure-JS SHA-256 (works on http, unlike crypto.subtle which needs https/localhost)
+    function sha256(ascii) {
+        function rightRotate(value, amount) { return (value >>> amount) | (value << (32 - amount)); }
+        var mathPow = Math.pow;
+        var maxWord = mathPow(2, 32);
+        var result = '';
+        var words = [];
+        var asciiBitLength = ascii.length * 8;
+        var hash = sha256.h = sha256.h || [];
+        var k = sha256.k = sha256.k || [];
+        var primeCounter = k.length;
+        var isComposite = {};
+        for (var candidate = 2; primeCounter < 64; candidate++) {
+            if (!isComposite[candidate]) {
+                for (var i = 0; i < 313; i += candidate) { isComposite[i] = candidate; }
+                hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+                k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+            }
+        }
+        ascii += '\x80';
+        while (ascii.length % 64 - 56) ascii += '\x00';
+        for (i = 0; i < ascii.length; i++) {
+            var j = ascii.charCodeAt(i);
+            if (j >> 8) return;
+            words[i >> 2] |= j << ((3 - i) % 4) * 8;
+        }
+        words[words.length] = ((asciiBitLength / maxWord) | 0);
+        words[words.length] = (asciiBitLength);
+        for (j = 0; j < words.length;) {
+            var w = words.slice(j, j += 16);
+            var oldHash = hash;
+            hash = hash.slice(0, 8);
+            for (i = 0; i < 64; i++) {
+                var w15 = w[i - 15], w2 = w[i - 2];
+                var a = hash[0], e = hash[4];
+                var temp1 = hash[7]
+                    + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+                    + ((e & hash[5]) ^ ((~e) & hash[6]))
+                    + k[i]
+                    + (w[i] = (i < 16) ? w[i] : (
+                        w[i - 16]
+                        + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+                        + w[i - 7]
+                        + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+                    ) | 0);
+                var temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+                    + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+                hash = [(temp1 + temp2) | 0].concat(hash);
+                hash[4] = (hash[4] + temp1) | 0;
+            }
+            for (i = 0; i < 8; i++) { hash[i] = (hash[i] + oldHash[i]) | 0; }
+        }
+        for (i = 0; i < 8; i++) {
+            for (j = 3; j + 1; j--) {
+                var b = (hash[i] >> (j * 8)) & 255;
+                result += ((b < 16) ? 0 : '') + b.toString(16);
+            }
+        }
+        return result;
+    }
+    function setBusy(btnId, busy) { document.getElementById(btnId).classList.toggle('busy', busy); }
+    function showMsg(elId, type, text) { document.getElementById(elId).innerHTML = `<div class="msg ${type}">${text}</div>`; }
+
+    function renderCert(elId, degree) {
+        const isRevoked = degree.status === 'revoked';
+        const topClass = isRevoked ? 'revoked' : 'ok';
+        const badge = isRevoked ? '!' : '\u2713';
+        const statusText = isRevoked ? 'Revoked credential' : 'Verified on ledger';
+        const sub = isRevoked ? 'This degree exists but has been revoked by the issuer.' : 'This record is authentic and currently valid.';
+        const chip = `<span class="chip ${degree.status}">${degree.status}</span>`;
+        let rows = `
+            <div class="crow"><span class="k">Degree ID</span><span class="v">${degree.degreeID}</span></div>
+            <div class="crow"><span class="k">Student</span><span class="v">${degree.studentName}</span></div>
+            <div class="crow"><span class="k">Degree</span><span class="v">${degree.degreeTitle}</span></div>
+            <div class="crow"><span class="k">Institution</span><span class="v">${degree.university}</span></div>
+            <div class="crow"><span class="k">Conferred</span><span class="v">${degree.issueDate}</span></div>
+            <div class="crow"><span class="k">Status</span><span class="v">${chip}</span></div>
+            <div class="crow"><span class="k">Document hash</span><span class="v mono">${degree.documentHash}</span></div>`;
+        if (degree.revocationReason)
+            rows += `<div class="crow"><span class="k">Revocation reason</span><span class="v">${degree.revocationReason}</span></div>`;
+        document.getElementById(elId).innerHTML = `
+            <div class="cert">
+                <div class="cert-top ${topClass}">
+                    <div class="cert-badge ${topClass}">${badge}</div>
+                    <div><div class="cert-status">${statusText}</div><div class="cert-sub">${sub}</div></div>
+                </div>
+                <div class="cert-rows">${rows}</div>
+            </div>`;
+    }
+
+    async function verifyDegree() {
+        const id = document.getElementById('verifyID').value.trim();
+        if (!id) return showMsg('verify-result', 'err', 'Enter a degree ID to verify.');
+        setBusy('verifyBtn', true);
+        showMsg('verify-result', 'info', 'Querying the ledger\u2026');
+        try {
+            const res = await fetch(`${API_BASE}/verify/${id}`);
+            const data = await res.json();
+            if (data.success) renderCert('verify-result', data.data);
+            else showMsg('verify-result', 'err', `No record found for "${id}". It may not have been issued.`);
+        } catch (e) { showMsg('verify-result', 'err', 'Could not reach the ledger. Check the API connection.'); }
+        setBusy('verifyBtn', false);
+    }
+
+    async function issueDegree() {
+        const degreeID = document.getElementById('issueDegreeID').value.trim();
+        const studentName = document.getElementById('studentName').value.trim();
+        const studentIDRaw = document.getElementById('studentIDHash').value.trim();
+        const degreeTitle = document.getElementById('degreeTitle').value.trim();
+        const university = document.getElementById('university').value.trim();
+        const issueDate = document.getElementById('issueDate').value;
+        if (!degreeID || !studentName || !degreeTitle || !university || !issueDate)
+            return showMsg('issue-result', 'err', 'Fill in every field to issue a credential.');
+        setBusy('issueBtn', true);
+        showMsg('issue-result', 'info', 'Hashing document and sealing on-chain\u2026');
+        try {
+            const studentIDHash = studentIDRaw ? sha256(studentIDRaw) : 'N/A';
+            const documentHash = sha256(degreeID + studentName + degreeTitle + issueDate);
+            const res = await fetch(`${API_BASE}/issue`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ degreeID, studentName, studentIDHash, degreeTitle, university, issueDate, documentHash })
+            });
+            const data = await res.json();
+            if (data.success) { renderCert('issue-result', data.data); loadStats(); }
+            else showMsg('issue-result', 'err', data.error);
+        } catch (e) { showMsg('issue-result', 'err', 'Could not reach the ledger. Check the API connection.'); }
+        setBusy('issueBtn', false);
+    }
+
+    async function revokeDegree() {
+        const degreeID = document.getElementById('revokeID').value.trim();
+        const reason = document.getElementById('revokeReason').value.trim();
+        if (!degreeID || !reason) return showMsg('revoke-result', 'err', 'Both the degree ID and a reason are required.');
+        setBusy('revokeBtn', true);
+        showMsg('revoke-result', 'info', 'Recording revocation on-chain\u2026');
+        try {
+            const res = await fetch(`${API_BASE}/revoke`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ degreeID, reason })
+            });
+            const data = await res.json();
+            if (data.success) renderCert('revoke-result', data.data);
+            else showMsg('revoke-result', 'err', data.error);
+        } catch (e) { showMsg('revoke-result', 'err', 'Could not reach the ledger. Check the API connection.'); }
+        setBusy('revokeBtn', false);
+    }
+
+    async function loadStats() {
+        try {
+            const res = await fetch(`${API_BASE}/degrees`);
+            const data = await res.json();
+            if (data.success) {
+                const el = document.getElementById('stat-count');
+                const target = data.data.length;
+                let n = 0;
+                const step = Math.max(1, Math.ceil(target / 20));
+                const iv = setInterval(() => {
+                    n += step; if (n >= target) { n = target; clearInterval(iv); }
+                    el.textContent = n;
+                }, 40);
+            }
+        } catch (e) {
+            document.getElementById('net-status').textContent = 'Ledger unreachable';
+            document.getElementById('stat-count').textContent = '0';
+        }
+    }
+    loadStats();
+</script>
+<!-- Chat widget -->
+<button class="chat-fab" id="chatFab" onclick="toggleChat()" aria-label="Open verification assistant">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+    </svg>
+</button>
+
+<div class="chat-window" id="chatWindow">
+    <div class="chat-head">
+        <div class="ch-mark">A</div>
+        <div>
+            <div class="ch-name">Attestra Assistant</div>
+            <div class="ch-status"><span class="ch-dot"></span> Connected to ledger</div>
+        </div>
+    </div>
+    <div class="chat-body" id="chatBody"></div>
+    <div class="chat-suggestions">
+        <button onclick="sendSuggestion('Is DEG001 valid?')">Is DEG001 valid?</button>
+        <button onclick="sendSuggestion('How many degrees are on the ledger?')">How many degrees?</button>
+        <button onclick="sendSuggestion('List all degrees')">List all</button>
+    </div>
+    <div class="chat-input">
+        <input type="text" id="chatInput" placeholder="Ask about a degree…" onkeydown="if(event.key==='Enter')sendChat()">
+        <button onclick="sendChat()">Send</button>
+    </div>
+</div>
+
+<script>
+    const CHAT_API = "http://65.0.113.82:5000";
+    let chatOpened = false;
+
+    function toggleChat() {
+        const win = document.getElementById('chatWindow');
+        win.classList.toggle('open');
+        if (!chatOpened && win.classList.contains('open')) {
+            chatOpened = true;
+            addBubble('bot', "Hello! I'm the Attestra verification assistant. Ask me to verify any degree on the blockchain — try \"Is DEG001 valid?\"");
+        }
+    }
+
+    function addBubble(who, text) {
+        const body = document.getElementById('chatBody');
+        const b = document.createElement('div');
+        b.className = 'bubble ' + who;
+        b.textContent = text;
+        body.appendChild(b);
+        body.scrollTop = body.scrollHeight;
+        return b;
+    }
+
+    async function sendChat() {
+        const input = document.getElementById('chatInput');
+        const msg = input.value.trim();
+        if (!msg) return;
+        addBubble('user', msg);
+        input.value = '';
+        const typing = addBubble('bot typing', 'Checking the ledger…');
+        try {
+            const res = await fetch(`${CHAT_API}/chat`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: msg })
+            });
+            const data = await res.json();
+            typing.remove();
+            addBubble('bot', data.reply);
+        } catch (e) {
+            typing.remove();
+            addBubble('bot', "I couldn't reach the assistant service right now. Please try again.");
+        }
+    }
+
+    function sendSuggestion(text) {
+        document.getElementById('chatInput').value = text;
+        sendChat();
+    }
+</script>
+</body>
+</html>
